@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.Priya.demo.Entity.LeaderBoard;
+import com.Priya.demo.Entity.Quiz;
 import com.Priya.demo.Entity.Response;
 import com.Priya.demo.Entity.Wrapper;
 import com.Priya.demo.Service.LeaderBoardService;
@@ -41,6 +42,11 @@ public class QuizController {
 	@GetMapping("/get/{id}")
 	public ResponseEntity<List<Wrapper>> getQuizQuestions(@PathVariable Integer id){
 	    return quizService.getQuizQuestions(id);
+	}
+	
+	@GetMapping("/all")
+	public ResponseEntity<List<Quiz>> getAllQuizzes() {
+	    return quizService.getAllQuizzes();
 	}
 
 	@PostMapping("/submit/{id}/{username}")

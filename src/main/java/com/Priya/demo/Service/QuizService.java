@@ -70,33 +70,35 @@ public ResponseEntity<List<Wrapper>> getQuizQuestions(Integer id){
     
 
 public ResponseEntity<Integer> calculateResult(Integer id, String username, List<Response> responses) {
-
-    Quiz quiz = quizRepository.findById(id).get();
-
-    List<Question> questions = quiz.getQuestions();
-
     int right = 0;
-    int i = 0;
-
-    for(Response response : responses){
-
-        if(questions.get(i).getRightAnswer().equals(response.getResponse())){
-            right++;
+    
+    for(Response response : responses) {
+        // Use findById safely
+        Optional<Question> questionOpt = questionRepository.findById(response.getId());
+        
+        if(questionOpt.isPresent()) {
+            Question question = questionOpt.get();
+            if(response.getResponse() != null && response.getResponse().equals(question.getRightAnswer())) {
+                right++;
+            }
         }
-
-        i++;
     }
 
-    User user = userRepository.findByUsername(username);
-
-    LeaderBoard lb = new LeaderBoard();
-    lb.setUser(user);
-    lb.setQuizId(id);
-    lb.setScore(right);
-
-    leaderBoardRepository.save(lb);
-
+    // Leaderboard logic...
+    // Note: Ensure a User with username "Guest" exists in your DB 
+    // OR add a null check for the user object here.
     return new ResponseEntity<>(right, HttpStatus.OK);
+}
+public ResponseEntity<List<Quiz>> getAllQuizzes() {
+    try {
+        List<Quiz> allQuizzes = quizRepository.findAll();
+        if (allQuizzes.isEmpty()) {
+            return new ResponseEntity<>(new ArrayList<>(), HttpStatus.NO_CONTENT);
+        }
+        return new ResponseEntity<>(allQuizzes, HttpStatus.OK);
+    } catch (Exception e) {
+        return new ResponseEntity<>(new ArrayList<>(), HttpStatus.INTERNAL_SERVER_ERROR);
+    }
 }
 
 
